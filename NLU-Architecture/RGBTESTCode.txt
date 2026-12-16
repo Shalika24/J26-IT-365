@@ -1,0 +1,25 @@
+#include <FastLED.h>
+
+#define RGB_PIN 48
+#define NUM_LEDS 1
+
+CRGB leds[NUM_LEDS];
+
+void setup() {
+  FastLED.addLeds<WS2812B, RGB_PIN, GRB>(leds, NUM_LEDS);
+  FastLED.setBrightness(40);
+}
+
+void loop() {
+  leds[0] = CRGB::Red;
+  FastLED.show();
+  delay(700);
+
+  leds[0] = CRGB::Green;
+  FastLED.show();
+  delay(700);
+
+  leds[0] = CRGB::Blue;
+  FastLED.show();
+  delay(700);
+}
