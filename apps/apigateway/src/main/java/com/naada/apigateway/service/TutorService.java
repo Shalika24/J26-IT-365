@@ -28,7 +28,7 @@ public class TutorService {
     private final RestClient restClient;
 
     public TutorService(
-            @Value("${nlu.service.url:http://localhost:8000}") String baseUrl) {
+            @Value("${nlu.service.url:https://naada-nlu-engine-1.onrender.com}") String baseUrl) {
         this.restClient = RestClient.builder().baseUrl(baseUrl).build();
         logger.info("Naada AI Tutor initialized — NLU service at {}", baseUrl);
     }

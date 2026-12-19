@@ -17,7 +17,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 @RequestMapping("/api/v1/iot")
 public class IotController {
 
-    private static final String NLU_URL = "https://naada-nlu-engine.onrender.com/api/v1/nlu/chat";
+    private static final String NLU_URL = "https://naada-nlu-engine-1.onrender.com/api/v1/nlu/chat";
     private final RestClient restClient;
     
     // Thread-safe list to hold all active SSE connections (connected browsers/mobile apps)

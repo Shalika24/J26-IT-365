@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, ImageBackground, Image, Platform, StatusBar } from 'react-native';
 import { AuthContext } from '../context/AuthContext';
+import PitchMonitor from '../components/pitch/PitchMonitor';
 
 export default function HomeScreen({ navigation }) {
   const { user } = useContext(AuthContext);
@@ -72,6 +73,9 @@ export default function HomeScreen({ navigation }) {
             </View>
           </View>
         </View>
+
+        {/* Naada Pitch Practice Monitor (ESP32-S3 live SSE stream) */}
+        <PitchMonitor />
 
         {/* Quick Access & AI Tools */}
         <View style={styles.sectionHeader}>
