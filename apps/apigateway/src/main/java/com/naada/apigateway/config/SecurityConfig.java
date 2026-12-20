@@ -8,6 +8,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -32,18 +33,24 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 // Public (Google idToken login, logout, etc)
-                .requestMatchers("/api/v1/auth/**").permitAll()
+                .requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/auth/**")).permitAll()
 
-                // IoT Hardware specific endpoints with device-key header
-                .requestMatchers("/api/v1/iot/pitch-live", "/api/v1/iot/pitch-feedback").permitAll()
-                // We'll enforce X-Device-Key in a separate interceptor or filter,
-                // or just leave it open here and handle in controller for now as requested
+                // IoT Hardware specific endpoints
+                .requestMatchers(
+                    AntPathRequestMatcher.antMatcher("/api/v1/iot/pitch-live"),
+                    AntPathRequestMatcher.antMatcher("/api/v1/iot/pitch-live/**"),
+                    AntPathRequestMatcher.antMatcher("/api/v1/iot/pitch-feedback"),
+                    AntPathRequestMatcher.antMatcher("/api/v1/iot/pitch-feedback/**")
+                ).permitAll()
 
                 // SSE Stream (Needs JWT Cookie which is verified by JwtAuthFilter)
-                .requestMatchers("/api/v1/iot/stream").authenticated()
+                .requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/iot/stream")).authenticated()
 
                 // Protected endpoints (NAADA JWT)
-                .requestMatchers("/api/v1/sessions/**", "/api/v1/profile/**").authenticated()
+                .requestMatchers(
+                    AntPathRequestMatcher.antMatcher("/api/v1/sessions/**"),
+                    AntPathRequestMatcher.antMatcher("/api/v1/profile/**")
+                ).authenticated()
 
                 .anyRequest().authenticated()
             );
