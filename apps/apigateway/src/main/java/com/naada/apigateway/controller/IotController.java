@@ -12,6 +12,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CompletableFuture;
 
 @RestController
 @RequestMapping("/api/v1/iot")
@@ -49,7 +50,8 @@ public class IotController {
      */
     @PostMapping("/pitch-live")
     public ResponseEntity<Void> receiveLivePitch(@RequestBody PitchLiveRequest req) {
-        broadcast("pitch-live", req);
+        // Run broadcast in a separate thread so it doesn't block the ESP32's fast POST requests
+        CompletableFuture.runAsync(() -> broadcast("pitch-live", req));
         return ResponseEntity.ok().build();
     }
 
