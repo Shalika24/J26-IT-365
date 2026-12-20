@@ -129,4 +129,5 @@ graphify-out/
 # Infrastructure
 # ==========================================
 infra/
+.env
 
