@@ -15,9 +15,9 @@ const fromProcessEnv =
 const fromGlobal = typeof global !== 'undefined' ? global.API_BASE_URL : undefined;
 
 const PLATFORM_DEFAULT = Platform.select({
-  android: 'http://172.20.10.3:8080',
-  ios: 'http://172.20.10.3:8080',
-  default: 'http://172.20.10.3:8080',
+  android: 'http://192.168.137.1:8080',
+  ios: 'http://192.168.137.1:8080',
+  default: 'http://192.168.137.1:8080',
 });
 
 export const API_BASE_URL = String(fromProcessEnv || fromGlobal || PLATFORM_DEFAULT).replace(/\/+$/, '');

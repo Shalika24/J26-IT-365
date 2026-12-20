@@ -35,16 +35,15 @@ public class SecurityConfig {
                 // Public (Google idToken login, logout, etc)
                 .requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/auth/**")).permitAll()
 
-                // IoT Hardware specific endpoints
+                // IoT Hardware & Streaming endpoints
                 .requestMatchers(
                     AntPathRequestMatcher.antMatcher("/api/v1/iot/pitch-live"),
                     AntPathRequestMatcher.antMatcher("/api/v1/iot/pitch-live/**"),
                     AntPathRequestMatcher.antMatcher("/api/v1/iot/pitch-feedback"),
-                    AntPathRequestMatcher.antMatcher("/api/v1/iot/pitch-feedback/**")
+                    AntPathRequestMatcher.antMatcher("/api/v1/iot/pitch-feedback/**"),
+                    AntPathRequestMatcher.antMatcher("/api/v1/iot/stream"),
+                    AntPathRequestMatcher.antMatcher("/api/v1/iot/stream/**")
                 ).permitAll()
-
-                // SSE Stream (Needs JWT Cookie which is verified by JwtAuthFilter)
-                .requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/iot/stream")).authenticated()
 
                 // Protected endpoints (NAADA JWT)
                 .requestMatchers(

@@ -1,15 +1,13 @@
 import EventSource from 'react-native-sse';
 import { useTunerStore } from './useTunerStore';
+import { IOT_STREAM_URL } from '../config/env';
 
 let es = null;
-
-// Replace 172.20.10.3 with your Spring Boot laptop's IP!
-const SPRING_BOOT_URL = 'http://172.20.10.3:8080';
 
 export const connectTunerStream = () => {
   if (es) return;
 
-  es = new EventSource(`${SPRING_BOOT_URL}/api/v1/iot/stream`);
+  es = new EventSource(IOT_STREAM_URL);
 
   es.addEventListener('pitch-live', (event) => {
     if (event.data) {
