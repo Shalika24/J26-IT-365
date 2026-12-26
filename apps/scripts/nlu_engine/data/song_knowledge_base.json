@@ -1,0 +1,215 @@
+[
+  {
+    "id": "ninda-nena-rathriye",
+    "title": "Ninda Nena Rathriye",
+    "aliases": [
+      "නින්ද නේන රාත්‍රියේ",
+      "නින්ද නැති රැයේ",
+      "ninda nethi raye",
+      "ninda nena ratriye",
+      "ninda nena"
+    ],
+    "artist": "Pandit W.D. Amaradeva",
+    "ragaOrScale": "Hindustani Evening Raga (Yaman / Kalyan & Darbari-tinged nocturnal mood)",
+    "taal": "Dadra (6 beats)",
+    "defaultSaHz": 261.63,
+    "keySwaras": ["Sa", "Ri2", "Ga2", "Ma1", "Pa", "Da2", "Ni2"],
+    "meaningSummary": "Written by Mahagama Sekera and sung by Pandit W.D. Amaradeva, Ninda Nena Rathriye evokes deep nocturnal solitude during a sleepless night along a quiet, deserted path. Old memories and tender longing drift into the mind as even the stars sleep, blending Hindustani classical raga sensitivity with lyrical Sinhala poetic nostalgia.",
+    "commonMistakes": [
+      "Rushing the gentle 6-beat Dadra lilt instead of letting sustained notes breathe.",
+      "Pitching Ga2 sharp when entering the upper phrase from Sa-Ri2.",
+      "Dropping breath support on long descending phrases back to Sa, causing the ending to drift flat.",
+      "Overshooting meend (glides) between Pa and Ga2 instead of sliding smoothly."
+    ]
+  },
+  {
+    "id": "maha-wessaka",
+    "title": "Maha Wessaka",
+    "aliases": [
+      "මහ වැස්සක",
+      "මහ වැස්සක පෙර නිමිති",
+      "maha wessaka pera nimithi",
+      "maha vassaka"
+    ],
+    "artist": "Pandit W.D. Amaradeva",
+    "ragaOrScale": "Malhar / Khamaj-inspired monsoonal classical contour",
+    "taal": "Keherwa (8 beats)",
+    "defaultSaHz": 261.63,
+    "keySwaras": ["Sa", "Ri2", "Ga2", "Ma1", "Pa", "Da2", "Ni1", "Ni2"],
+    "meaningSummary": "Composed and sung by Pandit W.D. Amaradeva with lyrics by Mahagama Sekera, Maha Wessaka paints vivid Vesak-season monsoon imagery — gathering dark clouds, heavy rains, and flowing rivers woven together with reflective spiritual nostalgia and nature's rhythm.",
+    "commonMistakes": [
+      "Confusing Komal Ni (Ni1) and Shuddha Ni (Ni2) in ascending versus descending passages.",
+      "Losing steady 8-beat Keherwa pulse during expressive legato phrases.",
+      "Pulling Ma1 slightly sharp when climbing quickly toward Pa."
+    ]
+  },
+  {
+    "id": "galana-gangaki-jeewithe",
+    "title": "Galana Gangaki Jeewithe",
+    "aliases": [
+      "ගලන ගඟකි ජීවිතේ",
+      "galana gangaki jiwithe",
+      "galana gangaki"
+    ],
+    "artist": "Victor Rathnayake / Narada Disasekara",
+    "ragaOrScale": "Bhairavi / Pilu-inspired philosophical scale",
+    "taal": "Keherwa (8 beats)",
+    "defaultSaHz": 261.63,
+    "keySwaras": ["Sa", "Ri1", "Ga1", "Ma1", "Pa", "Da1", "Ni1"],
+    "meaningSummary": "With lyrics by Premakeerthi de Alwis and music by Victor Rathnayake, Galana Gangaki Jeewithe uses the metaphor of an unceasing flowing river merging into the ocean to reflect on the Buddhist philosophical principle of Anicca (impermanence of human life and mortality).",
+    "commonMistakes": [
+      "Pitching Komal Ga (Ga1) or Komal Da (Da1) too high toward their Shuddha positions.",
+      "Tensing the jaw or pressing too hard during quick ornamental turns (gamakas).",
+      "Losing Sa anchoring after traversing lower-octave phrases."
+    ]
+  },
+  {
+    "id": "sulan-kapolle",
+    "title": "Sulan Kapolle",
+    "aliases": [
+      "සුළං කපොල්ලේ",
+      "සුළං කපොල්ලේ තැනූ කැදැල්ලේ",
+      "sulan kapolle thanu kadalle"
+    ],
+    "artist": "Nanda Malini",
+    "ragaOrScale": "Yaman / Bilawal-inspired expressive classical scale",
+    "taal": "Rupak / Dadra feel",
+    "defaultSaHz": 293.66,
+    "keySwaras": ["Sa", "Ri2", "Ga2", "Ma1", "Pa", "Da2", "Ni2"],
+    "meaningSummary": "Sung by Nanda Malini with lyrics by Prof. Sunil Ariyaratne and music by Rohana Weerasinghe, Sulan Kapolle portrays a bird's nest built in a windswept mountain pass — symbolizing quiet resilience, devotion, and tender strength enduring life's storms.",
+    "commonMistakes": [
+      "Pushing volume on upper Pa-Da2 notes, causing pitch to drift sharp.",
+      "Breaking smooth Sinhala prosody with choppy phrasing instead of sustained legato.",
+      "Unsteady vibrato on long held notes at phrase endings."
+    ]
+  },
+  {
+    "id": "bo-maluwe-mal-suwandaka",
+    "title": "Bo Maluwe Mal Suwandaka",
+    "aliases": [
+      "බෝ මලුවෙ මල් සුවඳක",
+      "බෝ මලුවෙ මල් සුවදක පැටලි",
+      "bo maluwe",
+      "bo maluwe mal suwandaka patali"
+    ],
+    "artist": "Sanath Nandasiri",
+    "ragaOrScale": "Bhupali / Bilawal devotional contour",
+    "taal": "Bhajani / Keherwa (8 beats)",
+    "defaultSaHz": 261.63,
+    "keySwaras": ["Sa", "Ri2", "Ga2", "Pa", "Da2"],
+    "meaningSummary": "Performed by Sanath Nandasiri, Bo Maluwe Mal Suwandaka captures the peaceful, fragrant serenity of temple courtyards around a sacred Bo tree, expressing quiet Buddhist devotion, cool stillness, and spiritual refuge.",
+    "commonMistakes": [
+      "Attacking the opening Sa-Ri2-Ga2 from underneath (scooping flat).",
+      "Allowing Da2 to sag flat when descending gently back to Pa.",
+      "Speeding up the calm devotional tempo on repeated refrains."
+    ]
+  },
+  {
+    "id": "chandra-mandala-badda-watin",
+    "title": "Chandra Mandala Badda Watin",
+    "aliases": [
+      "චන්ද්‍ර මඩල බැද්ද වටින්",
+      "chandra mandala",
+      "chandra madala badda watin"
+    ],
+    "artist": "Sunil Edirisinghe",
+    "ragaOrScale": "Yaman / Bhupali nocturnal melodic framework",
+    "taal": "Keherwa (8 beats)",
+    "defaultSaHz": 246.94,
+    "keySwaras": ["Sa", "Ri2", "Ga2", "Ma2", "Pa", "Da2", "Ni2"],
+    "meaningSummary": "Sung by Sunil Edirisinghe, Chandra Mandala Badda Watin paints a serene rural night where the full moon rises above the forest edge, pouring silver light across the landscape and evoking calm affection and poetic wonder.",
+    "commonMistakes": [
+      "Running out of breath mid-phrase on long conjunct Sinhala lyrics, flattening the cadence.",
+      "Under-pitching Ma2 (Tivra Madhyam) toward Ma1 on ascending ornaments.",
+      "Over-accenting consonants and breaking the smooth lunar flow of the melody."
+    ]
+  },
+  {
+    "id": "senehe-sithin-sanasillen",
+    "title": "Senehe Sithin Sanasillen",
+    "aliases": [
+      "සෙනෙහෙ සිතින් සැනසිල්ලෙන්",
+      "senehe sithin",
+      "senehe sithin saenasillenn"
+    ],
+    "artist": "Gunadasa Kapuge",
+    "ragaOrScale": "Bilawal / Khamaj lyrical scale (Major heptatonic)",
+    "taal": "Dadra (6 beats)",
+    "defaultSaHz": 246.94,
+    "keySwaras": ["Sa", "Ri2", "Ga2", "Ma1", "Pa", "Da2", "Ni2"],
+    "meaningSummary": "Performed by Gunadasa Kapuge, Senehe Sithin Sanasillen conveys compassionate calmness and gentle acceptance — encouraging a loving, unhurried heart when facing life's uncertainties.",
+    "commonMistakes": [
+      "Floating sharp on Ma1 during relaxed mid-register passages.",
+      "Rushing the 6-beat Dadra sway instead of resting comfortably on beat 1 (Sam).",
+      "Inconsistent volume between lower Sa and mid-register Pa."
+    ]
+  },
+  {
+    "id": "raga-yaman-alankar",
+    "title": "Raga Yaman - Alankar & Bandish Practice",
+    "aliases": [
+      "raga yaman",
+      "raag yaman",
+      "yaman",
+      "kalyan",
+      "raga kalyan",
+      "yaman bandish"
+    ],
+    "artist": "Hindustani Classical Practice Piece",
+    "ragaOrScale": "Raga Yaman (Kalyan Thaat - Shuddha swaras with Tivra Ma / Ma2)",
+    "taal": "Teentaal (16 beats)",
+    "defaultSaHz": 261.63,
+    "keySwaras": ["Sa", "Ri2", "Ga2", "Ma2", "Pa", "Da2", "Ni2"],
+    "meaningSummary": "Raga Yaman is a foundational evening raga in Kalyan Thaat expressing serenity, devotion, and graceful grandeur. Its signature swara is Tivra Madhyam (Ma2), with Vadi (primary note) Ga2 and Samvadi (secondary note) Ni2, commonly opened from lower Ni2-Ri2-Ga2.",
+    "commonMistakes": [
+      "Flattening Ma2 (Tivra Madhyam) down toward Ma1, which breaks the Yaman mood.",
+      "Landing directly on Sa too harshly instead of resolving smoothly from Ni2-Ri2-Sa.",
+      "Letting Vadi Ga2 drift sharp during sustained holds."
+    ]
+  },
+  {
+    "id": "raga-bhupali-sarali",
+    "title": "Raga Bhupali - Sarali & Alankar Practice",
+    "aliases": [
+      "raga bhupali",
+      "raag bhupali",
+      "bhupali",
+      "bhoopali",
+      "mohanam",
+      "raga mohanam"
+    ],
+    "artist": "Hindustani & Carnatic Classical Practice Piece",
+    "ragaOrScale": "Raga Bhupali / Mohanam (Audava Pentatonic - omits Ma and Ni)",
+    "taal": "Teentaal (16 beats) / Adi Taal (8 beats)",
+    "defaultSaHz": 261.63,
+    "keySwaras": ["Sa", "Ri2", "Ga2", "Pa", "Da2"],
+    "meaningSummary": "Raga Bhupali (known as Mohanam in Carnatic music) is a peaceful, auspicious evening pentatonic raga using only Sa, Ri2, Ga2, Pa, and Da2. Its clean five-note symmetry makes it a cornerstone piece for building pure swara intonation and smooth glides across vocal, violin, and guitar.",
+    "commonMistakes": [
+      "Accidentally brushing Ma1 or Ni2 during glides between Ga2-Pa or Da2-Sa.",
+      "Pitching the wide Ga2-Pa interval slightly flat on Pa.",
+      "Oscillating pitch on sustained Sa and Ga2 holds instead of locking onto the drone."
+    ]
+  },
+  {
+    "id": "raga-bhairav-sadhana",
+    "title": "Raga Bhairav - Morning Swara Sadhana",
+    "aliases": [
+      "raga bhairav",
+      "raag bhairav",
+      "bhairav",
+      "mayamalavagowla",
+      "sarali varisai"
+    ],
+    "artist": "Hindustani & Carnatic Classical Practice Piece",
+    "ragaOrScale": "Raga Bhairav / Mayamalavagowla (Komal Ri1 and Komal Da1)",
+    "taal": "Teentaal (16 beats) / Adi Taal (8 beats)",
+    "defaultSaHz": 261.63,
+    "keySwaras": ["Sa", "Ri1", "Ga2", "Ma1", "Pa", "Da1", "Ni2"],
+    "meaningSummary": "Raga Bhairav (corresponding to Mayamalavagowla in Carnatic Sarali Varisai) is a solemn, meditative dawn raga characterized by Komal Ri (Ri1) and Komal Da (Da1) paired with Shuddha Ga (Ga2) and Shuddha Ni (Ni2). It trains precise microtonal control over augmented-second intervals.",
+    "commonMistakes": [
+      "Pitching Komal Ri1 or Komal Da1 too sharp toward Ri2 or Da2.",
+      "Overshooting the 3-semitone leap from Ri1 to Ga2 or Da1 to Ni2.",
+      "Rushing andolan (gentle slow oscillation) on Ri1 and Da1 into fast nervous jitter."
+    ]
+  }
+]
