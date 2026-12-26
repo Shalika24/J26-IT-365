@@ -16,6 +16,14 @@ Usage:
 """
 #activation command .\venv\Scripts\Activate.ps1
 #uvicorn main:app --host 0.0.0.0 --port 8000
+# Terminal 1: FastAPI NLU Engine
+# Guitar Violin terminal
+#cd apps\scripts\nlu_engine
+#.\venv\Scripts\uvicorn main:app --host 0.0.0.0 --port 8000
+
+# Terminal 2: Spring Boot API Gateway
+#cd apps\apigateway
+#.\mvnw.cmd spring-boot:run
 
 import json
 import logging
@@ -23,13 +31,18 @@ import re
 import time
 from pathlib import Path
 from threading import Lock
-from typing import Optional
+from typing import Any, Optional
 
 import joblib
 import pandas as pd
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from coach_engine import (
+    COACH_SYSTEM_PROMPT,
+    SongKnowledgeRetriever,
+    generate_structured_coach_response,
+)
 from entity_extractor import (
     ArtistEntityExtractor,
     ConceptExtractor,
@@ -120,6 +133,8 @@ logger.info(f"Model classes: {list(model.classes_)}")
 song_extractor = SongEntityExtractor(songs_df, aliases)
 artist_extractor = ArtistEntityExtractor(songs_df)
 concept_extractor = ConceptExtractor(glossary)
+coach_song_retriever = SongKnowledgeRetriever(DATA_DIR / "song_knowledge_base.json")
+logger.info(f"Loaded {len(coach_song_retriever.songs)} verified songs for Naada AI Coach RAG")
 
 # ─── Session memory (last entity per user) ───────────────────────
 _sessions: dict[str, dict] = {}  # userId -> {"song_id": ..., "ts": ...}
@@ -167,6 +182,15 @@ app = FastAPI(
 class ChatIn(BaseModel):
     message: str
     userId: str | None = None
+    mode: str | None = None
+    instrument: str | None = None
+    songTitle: str | None = None
+    userQuestion: str | None = None
+    saHz: float | None = None
+    pitchSummary: dict[str, Any] | None = None
+    songContext: dict[str, Any] | None = None
+    recentHistory: list[str] | None = None
+    systemPrompt: str | None = None
 
 
 class ChatOut(BaseModel):
@@ -174,6 +198,16 @@ class ChatOut(BaseModel):
     intent: str
     confidence: float
     entity: dict | None = None
+    oledTip: str | None = None
+    detailedCoaching: str | None = None
+    nextExercise: str | None = None
+
+
+class CoachOut(BaseModel):
+    oledTip: str
+    detailedCoaching: str
+    nextExercise: str
+    matchedSong: str | None = None
 
 
 @app.get("/health")
@@ -182,16 +216,70 @@ def health():
     return {
         "status": "ok",
         "songs_loaded": len(songs_df),
+        "verified_coach_songs": len(coach_song_retriever.songs),
         "glossary_terms": len(glossary),
         "model_intents": list(model.classes_),
     }
 
 
+@app.post("/api/v1/nlu/coach", response_model=CoachOut)
+def coach(req: ChatIn):
+    """Dedicated multi-instrument, song-aware structured coaching endpoint."""
+    result = generate_structured_coach_response(
+        retriever=coach_song_retriever,
+        mode=req.mode,
+        instrument=req.instrument,
+        song_title=req.songTitle,
+        user_question=req.userQuestion or req.message,
+        sa_hz=req.saHz,
+        pitch_summary=req.pitchSummary,
+        song_context=req.songContext,
+        recent_history=req.recentHistory,
+    )
+    return CoachOut(
+        oledTip=result["oledTip"],
+        detailedCoaching=result["detailedCoaching"],
+        nextExercise=result["nextExercise"],
+        matchedSong=result.get("matchedSong"),
+    )
+
+
 @app.post("/api/v1/nlu/chat", response_model=ChatOut)
 def chat(req: ChatIn):
-    """Main NLU chat endpoint."""
+    """Main NLU chat endpoint (supports both standard tutor queries and structured coach calls)."""
     user_id = req.userId or "anonymous"
     raw_text = req.message.strip()
+
+    # Structured multi-instrument AI Coach path (when coach metadata is supplied)
+    if req.mode or req.pitchSummary is not None or req.instrument:
+        result = generate_structured_coach_response(
+            retriever=coach_song_retriever,
+            mode=req.mode,
+            instrument=req.instrument,
+            song_title=req.songTitle,
+            user_question=req.userQuestion or raw_text,
+            sa_hz=req.saHz,
+            pitch_summary=req.pitchSummary,
+            song_context=req.songContext,
+            recent_history=req.recentHistory,
+        )
+        structured_json = json.dumps(
+            {
+                "oledTip": result["oledTip"],
+                "detailedCoaching": result["detailedCoaching"],
+                "nextExercise": result["nextExercise"],
+            },
+            ensure_ascii=False,
+        )
+        return ChatOut(
+            reply=structured_json,
+            intent=f"Coach_{req.mode or 'PLAY_QA'}",
+            confidence=1.0,
+            entity={"type": "song", "title": result["matchedSong"]} if result.get("matchedSong") else None,
+            oledTip=result["oledTip"],
+            detailedCoaching=result["detailedCoaching"],
+            nextExercise=result["nextExercise"],
+        )
 
     if not raw_text:
         return ChatOut(
