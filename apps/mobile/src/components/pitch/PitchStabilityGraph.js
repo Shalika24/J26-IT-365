@@ -59,7 +59,7 @@ export default function PitchStabilityGraph({ history, windowMs = 15000 }) {
       const len = Math.sqrt(dx * dx + dy * dy);
       if (len < 0.5) continue;
       segs.push({
-        key: p.t,
+        key: p.id || `seg-${p.t}-${i}`,
         left: (x1 + x2) / 2 - len / 2,
         top: (y1 + y2) / 2 - LINE_THICKNESS / 2,
         width: len,

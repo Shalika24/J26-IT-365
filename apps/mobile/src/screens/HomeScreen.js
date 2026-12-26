@@ -75,7 +75,7 @@ export default function HomeScreen({ navigation }) {
         </View>
 
         {/* Naada Pitch Practice Monitor (ESP32-S3 live SSE stream) */}
-        <PitchMonitor />
+        <PitchMonitor activeSongTitle="Ninda Nena Rathriye" />
 
         {/* Quick Access & AI Tools */}
         <View style={styles.sectionHeader}>

@@ -23,3 +23,5 @@ const PLATFORM_DEFAULT = Platform.select({
 export const API_BASE_URL = String(fromProcessEnv || fromGlobal || PLATFORM_DEFAULT).replace(/\/+$/, '');
 
 export const IOT_STREAM_URL = `${API_BASE_URL}/api/v1/iot/stream`;
+export const IOT_SESSION_CONTEXT_URL = `${API_BASE_URL}/api/v1/iot/session-context`;
+export const COACH_ASK_URL = `${API_BASE_URL}/api/v1/coach/ask`;

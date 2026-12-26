@@ -3,6 +3,24 @@ import { useTunerStore } from './useTunerStore';
 import { IOT_STREAM_URL } from '../config/env';
 
 let es = null;
+let feedbackCounter = 0;
+
+const handleFeedbackEvent = (event) => {
+  if (!event.data) return;
+  const feedback = JSON.parse(event.data);
+  const ts = feedback.timestamp || Date.now();
+  useTunerStore.getState().addCoachFeedback({
+    id: `${ts}-${feedbackCounter++}`,
+    swara: feedback.swara,
+    status: feedback.status,
+    instrument: feedback.instrument || 'VOCAL',
+    mode: feedback.mode || 'LIVE_FEEDBACK',
+    oledTip: feedback.oledTip || '',
+    detailedCoaching: feedback.detailedCoaching || feedback.fullFeedback || '',
+    nextExercise: feedback.nextExercise || '',
+    tip: feedback.detailedCoaching || feedback.fullFeedback || '',
+  });
+};
 
 export const connectTunerStream = () => {
   if (es) return;
@@ -16,17 +34,8 @@ export const connectTunerStream = () => {
     }
   });
 
-  es.addEventListener('pitch-feedback', (event) => {
-    if (event.data) {
-      const feedback = JSON.parse(event.data);
-      useTunerStore.getState().addCoachFeedback({
-        id: Date.now().toString(),
-        swara: feedback.swara,
-        status: feedback.status,
-        tip: feedback.fullFeedback
-      });
-    }
-  });
+  es.addEventListener('ai-feedback', handleFeedbackEvent);
+  es.addEventListener('pitch-feedback', handleFeedbackEvent);
 
   es.addEventListener('error', (err) => {
     console.warn("SSE Disconnected, retrying...", err);

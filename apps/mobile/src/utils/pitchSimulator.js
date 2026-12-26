@@ -1,29 +1,29 @@
 /**
  * Demo-mode pitch simulator.
  *
- * Emits payloads shaped exactly like the Spring Boot SSE events so the UI can be
- * exercised with the ESP32-S3 unplugged:
+ * Emits payloads shaped identically to the upgraded Spring Boot SSE events so the UI
+ * can be exercised with the ESP32-S3 unplugged:
  *   - pitch-live  every 200 ms (same cadence as the firmware)
- *   - ai-feedback every ~9 s   (as if Button 2 was pressed)
+ *   - ai-feedback every ~9 s   (structured multi-instrument coaching as if Button 2 was pressed)
  */
 
 const DEVICE_ID = 'esp32-naada-01';
-const SA_HZ = 261.6;
+const SA_HZ = 261.63;
 const TICK_MS = 200;
 const NOTE_MS = 2600;
 const GAP_MS = 600;
 const FEEDBACK_EVERY_MS = 9000;
 const FIRST_FEEDBACK_MS = 3500;
 
-// Just-intonation ratios for an ascending practice scale (Sa Ri2 Ga3 Ma1 Pa Da2 Ni3 Sa).
+// Just-intonation ratios aligned with ESP32-S3 swara labels
 const SCALE = [
   { swara: 'Sa', ratio: 1 },
   { swara: 'Ri2', ratio: 9 / 8 },
-  { swara: 'Ga3', ratio: 5 / 4 },
+  { swara: 'Ga2', ratio: 5 / 4 },
   { swara: 'Ma1', ratio: 4 / 3 },
   { swara: 'Pa', ratio: 3 / 2 },
   { swara: 'Da2', ratio: 5 / 3 },
-  { swara: 'Ni3', ratio: 15 / 8 },
+  { swara: 'Ni2', ratio: 15 / 8 },
   { swara: 'Sa', ratio: 2 },
 ];
 
@@ -35,23 +35,86 @@ function statusOf(cents) {
   return 'IN_TUNE';
 }
 
-function feedbackFor({ swara, cents, status }) {
+function sanitizeOled(text) {
+  const clean = String(text || '')
+    .replace(/["']/g, '')
+    .replace(/[^\x20-\x7E]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return clean.length > 35 ? clean.slice(0, 35).trim() : clean;
+}
+
+function feedbackFor({ swara, cents, status }, instrument = 'VOCAL') {
   const abs = Math.abs(cents);
+  const inst = String(instrument || 'VOCAL').toUpperCase();
+
+  if (inst === 'VIOLIN') {
+    if (status === 'FLAT') {
+      return {
+        oledTip: sanitizeOled(`Slide ${swara} finger 1mm to bridge`),
+        detailedCoaching: `On violin (Sa=${SA_HZ.toFixed(1)} Hz), your ${swara} is ${abs} cents flat. Micro-slide your stopping finger 1mm toward the bridge and keep steady mid-bow pressure.`,
+        nextExercise: `Bow Sa-${swara}-Pa slowly for 4 beats each, nudging ${swara} toward the bridge until green.`,
+      };
+    }
+    if (status === 'SHARP') {
+      return {
+        oledTip: sanitizeOled(`Slide ${swara} finger 1mm to nut`),
+        detailedCoaching: `On violin (Sa=${SA_HZ.toFixed(1)} Hz), your ${swara} is ${abs} cents sharp. Slide the finger 1mm toward the nut, relax excess bow pressure, and check finger spacing.`,
+        nextExercise: `Hold Sa-${swara}-Pa slowly for 4 beats with even mid-bow strokes.`,
+      };
+    }
+    return {
+      oledTip: sanitizeOled(`${swara} locked! Even bow speed`),
+      detailedCoaching: `Clean violin intonation on ${swara} within ${abs} cents of target. Keep consistent bow contact point and light left-hand fingers to sustain this stability.`,
+      nextExercise: `Sustain Sa-${swara}-Pa-Sa for 4 slow beats each with smooth string crossings.`,
+    };
+  }
+
+  if (inst === 'GUITAR') {
+    if (status === 'FLAT') {
+      return {
+        oledTip: sanitizeOled('Check tuning & press behind fret'),
+        detailedCoaching: `On guitar (Sa=${SA_HZ.toFixed(1)} Hz), your ${swara} reads ${abs} cents flat. Verify open-string tuning first and seat your fingertip cleanly just behind the fret wire.`,
+        nextExercise: `Verify tuning to Sa, then play Sa-${swara}-Pa cleanly behind each fret for 4 beats.`,
+      };
+    }
+    if (status === 'SHARP') {
+      return {
+        oledTip: sanitizeOled(`Ease grip; dont bend ${swara} sharp`),
+        detailedCoaching: `On guitar (Sa=${SA_HZ.toFixed(1)} Hz), your ${swara} is ${abs} cents sharp. Ease fretting pressure behind the fret wire so you avoid bending the string sharp.`,
+        nextExercise: `Fret ${swara} lightly just behind the fret wire and pluck softly for 4 beats.`,
+      };
+    }
+    return {
+      oledTip: sanitizeOled(`${swara} in tune! Clean fret attack`),
+      detailedCoaching: `Spot-on guitar pitch on ${swara} within ${abs} cents. Keep that light touch behind the fret wire with steady picking attack.`,
+      nextExercise: `Play Sa -> Ri2 -> ${swara} -> Pa cleanly at 4 beats per swara.`,
+    };
+  }
+
+  // VOCAL
   if (status === 'FLAT') {
-    return `Your ${swara} is sitting about ${abs} cents flat. Lift the soft palate and add a little more breath support from the diaphragm — imagine the note arriving from slightly above instead of reaching up to it.`;
+    return {
+      oledTip: sanitizeOled(`Lift palate & support ${swara}`),
+      detailedCoaching: `In vocals (Sa=${SA_HZ.toFixed(1)} Hz), your ${swara} is ${abs} cents flat. Engage diaphragmatic breath support, lift the soft palate for brighter resonance, and hear the note from slightly above.`,
+      nextExercise: `Take a low rib-expanding breath and hold Sa -> ${swara} for 4 steady beats.`,
+    };
   }
   if (status === 'SHARP') {
-    return `${swara} is drifting ${abs} cents sharp. Release tension in the jaw and throat, and let steady breath — not pressure — carry the pitch. Settle gently onto the swara rather than pushing.`;
+    return {
+      oledTip: sanitizeOled(`Relax jaw; settle ${swara} down`),
+      detailedCoaching: `In vocals (Sa=${SA_HZ.toFixed(1)} Hz), your ${swara} is drifting ${abs} cents sharp. Release jaw and throat tension and let steady breath anchor you back onto the Sa drone.`,
+      nextExercise: `Hold Sa-${swara}-Pa slowly for 4 beats each with a relaxed jaw.`,
+    };
   }
-  return `Beautiful — ${swara} is locked within ${abs} cents of the target. Hold it for a full four-beat count with an even tone to build muscle memory, then glide to the next swara without scooping.`;
+  return {
+    oledTip: sanitizeOled(`${swara} in tune! Hold steady Sa`),
+    detailedCoaching: `Centered vocal intonation on ${swara} within ${abs} cents of target. Hold for four even beats to lock this resonance into muscle memory.`,
+    nextExercise: `Glide smoothly Sa-${swara}-Pa-Sa for 4 beats per swara without scooping.`,
+  };
 }
 
-function oledTipFrom(text) {
-  const t = text.replace(/[\r\n"]+/g, ' ').trim();
-  return t.length > 38 ? `${t.slice(0, 35)}...` : t;
-}
-
-export function createPitchSimulator({ onPitch, onFeedback }) {
+export function createPitchSimulator({ onPitch, onFeedback, getInstrument }) {
   let timer = null;
   let elapsed = 0;
   let noteIdx = 0;
@@ -112,12 +175,17 @@ export function createPitchSimulator({ onPitch, onFeedback }) {
 
     if (lastVoiced && voiced && elapsed - lastFeedbackAt >= FEEDBACK_EVERY_MS && noteClock > 800) {
       lastFeedbackAt = elapsed;
-      const fullFeedback = feedbackFor(lastVoiced);
+      const instrument = typeof getInstrument === 'function' ? getInstrument() : 'VOCAL';
+      const structured = feedbackFor(lastVoiced, instrument);
       onFeedback &&
         onFeedback({
           ...lastVoiced,
-          oledTip: oledTipFrom(fullFeedback),
-          fullFeedback,
+          oledTip: structured.oledTip,
+          detailedCoaching: structured.detailedCoaching,
+          fullFeedback: structured.detailedCoaching,
+          nextExercise: structured.nextExercise,
+          instrument,
+          mode: 'LIVE_FEEDBACK',
           timestamp: Date.now(),
         });
     }

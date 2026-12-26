@@ -40,21 +40,21 @@ function isSilentPayload(p) {
   return !swara || swara === '--' || hz == null || hz <= 0 || status === 'SILENT' || status === 'SILENCE';
 }
 
-let feedSeq = 0;
-
 /**
  * usePitchStream — subscribes to the Spring Boot IoT SSE stream.
  *
  * Named events:
- *   connected     { message, timestamp }                                -> LIVE
- *   pitch-live    { deviceId, saHz, detectedHz, swara, cents, status }  -> live tuner + 15 s history
- *   ai-feedback   { ...pitch fields, oledTip, fullFeedback, timestamp } -> AI coach feed
- *   pitch-feedback (alias emitted by the current IotController)
+ *   connected       { message, timestamp }                                  -> LIVE
+ *   pitch-live      { deviceId, saHz, detectedHz, swara, cents, status }    -> live tuner + 15 s history
+ *   ai-feedback     { ...pitch, oledTip, detailedCoaching, nextExercise,
+ *                     instrument, mode, songTitle, trend, timestamp }       -> AI coach feed
+ *   pitch-feedback  (legacy alias)
+ *   session-context { deviceId, instrument, songTitle, updatedAt }          -> active instrument/song sync
  *
  * Returns connection state, the live reading, rolling history, AI feed and a
  * Demo Mode toggle that drives the same handlers from a local simulator.
  */
-export default function usePitchStream({ url = IOT_STREAM_URL } = {}) {
+export default function usePitchStream({ url = IOT_STREAM_URL, instrument = 'VOCAL', onSessionContext } = {}) {
   const [connectionStatus, setConnectionStatus] = useState('CONNECTING');
   const [isSimulating, setIsSimulating] = useState(false);
   const [appActive, setAppActive] = useState(AppState.currentState !== 'background');
@@ -68,6 +68,27 @@ export default function usePitchStream({ url = IOT_STREAM_URL } = {}) {
   const liveRef = useRef(null);
   const silenceTimerRef = useRef(null);
   const sourceRef = useRef('live'); // 'live' | 'demo' — tags feed cards
+  const counterRef = useRef(0); // monotonic counter to prevent duplicate React keys
+  const instrumentRef = useRef(instrument);
+  const onSessionContextRef = useRef(onSessionContext);
+  const connectionStatusRef = useRef('CONNECTING');
+
+  useEffect(() => {
+    instrumentRef.current = instrument;
+  }, [instrument]);
+
+  useEffect(() => {
+    onSessionContextRef.current = onSessionContext;
+  }, [onSessionContext]);
+
+  useEffect(() => {
+    connectionStatusRef.current = connectionStatus;
+  }, [connectionStatus]);
+
+  const nextUniqueId = useCallback((timestamp) => {
+    const ts = resolveTimestamp(timestamp, Date.now());
+    return `${ts}-${counterRef.current++}`;
+  }, []);
 
   // ---------- event handlers (stable; only touch refs + setters) ----------
 
@@ -93,6 +114,7 @@ export default function usePitchStream({ url = IOT_STREAM_URL } = {}) {
       );
 
       const reading = {
+        id: nextUniqueId(p.timestamp ?? now),
         deviceId: p.deviceId || null,
         saHz,
         swara: silent ? null : String(p.swara),
@@ -107,38 +129,70 @@ export default function usePitchStream({ url = IOT_STREAM_URL } = {}) {
 
       const cutoff = now - HISTORY_WINDOW_MS - 1000;
       const next = historyRef.current.filter((pt) => pt.t >= cutoff);
-      next.push({ t: now, cents: cents == null ? null : clampCents(cents), status });
+      next.push({
+        id: nextUniqueId(p.timestamp ?? now),
+        t: now,
+        cents: cents == null ? null : clampCents(cents),
+        status,
+      });
       historyRef.current = next;
       setHistory(next);
 
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
       silenceTimerRef.current = setTimeout(markSilent, SILENCE_TIMEOUT_MS);
     },
-    [markSilent],
+    [markSilent, nextUniqueId],
   );
 
-  const handleFeedback = useCallback((raw) => {
-    const p = safeParse(raw);
-    const now = Date.now();
-    const last = liveRef.current || {};
-    // The current backend `pitch-feedback` payload omits pitch context — fall back
-    // to the most recent voiced live reading so the card is still informative.
-    const cents = toNumber(p.cents) ?? last.cents ?? null;
-    const item = {
-      id: `fb-${now}-${feedSeq++}`,
-      receivedAt: resolveTimestamp(p.timestamp, now),
-      deviceId: p.deviceId || last.deviceId || null,
-      saHz: toNumber(p.saHz) ?? last.saHz ?? null,
-      swara: p.swara || last.swara || '--',
-      detectedHz: toNumber(p.detectedHz) ?? last.detectedHz ?? null,
-      cents,
-      status: normalizeStatus(p.status, cents),
-      oledTip: p.oledTip || '',
-      fullFeedback: p.fullFeedback || p.oledTip || 'No feedback text received.',
-      isDemo: sourceRef.current === 'demo',
-    };
-    setFeed((prev) => [item, ...prev].slice(0, MAX_FEED_ITEMS));
-  }, []);
+  const buildFeedItem = useCallback(
+    (p, overrides = {}) => {
+      const now = Date.now();
+      const last = liveRef.current || {};
+      const receivedAt = resolveTimestamp(p.timestamp, now);
+      const cents = toNumber(p.cents) ?? last.cents ?? null;
+      const detailedCoaching = p.detailedCoaching || p.fullFeedback || p.oledTip || 'No feedback text received.';
+      return {
+        id: `${receivedAt}-${counterRef.current++}`,
+        receivedAt,
+        deviceId: p.deviceId || last.deviceId || null,
+        saHz: toNumber(p.saHz) ?? last.saHz ?? null,
+        swara: p.swara || last.swara || '--',
+        detectedHz: toNumber(p.detectedHz) ?? last.detectedHz ?? null,
+        cents,
+        status: normalizeStatus(p.status, cents),
+        oledTip: p.oledTip || '',
+        detailedCoaching,
+        fullFeedback: p.fullFeedback || detailedCoaching,
+        nextExercise: p.nextExercise || '',
+        instrument: String(p.instrument || instrumentRef.current || 'VOCAL').toUpperCase(),
+        mode: String(p.mode || 'LIVE_FEEDBACK').toUpperCase(),
+        songTitle: p.matchedSongTitle || p.songTitle || null,
+        trend: p.trend || p.pitchSummary?.trend || null,
+        userQuestion: p.userQuestion || null,
+        isDemo: sourceRef.current === 'demo',
+        ...overrides,
+      };
+    },
+    [],
+  );
+
+  const handleFeedback = useCallback(
+    (raw) => {
+      const p = safeParse(raw);
+      const item = buildFeedItem(p);
+      setFeed((prev) => [item, ...prev].slice(0, MAX_FEED_ITEMS));
+    },
+    [buildFeedItem],
+  );
+
+  const prependCoachItem = useCallback(
+    (payload) => {
+      const item = buildFeedItem(payload, { isDemo: false });
+      setFeed((prev) => [item, ...prev].slice(0, MAX_FEED_ITEMS));
+      return item;
+    },
+    [buildFeedItem],
+  );
 
   // ---------- pause the stream while the app is backgrounded ----------
 
@@ -192,14 +246,23 @@ export default function usePitchStream({ url = IOT_STREAM_URL } = {}) {
       es.addEventListener('pitch-live', (e) => !disposed && handlePitchLive(e.data));
       es.addEventListener('ai-feedback', (e) => !disposed && handleFeedback(e.data));
       es.addEventListener('pitch-feedback', (e) => !disposed && handleFeedback(e.data));
+      es.addEventListener('session-context', (e) => {
+        if (disposed) return;
+        const ctx = safeParse(e.data);
+        if (onSessionContextRef.current && ctx && ctx.instrument) {
+          onSessionContextRef.current(ctx);
+        }
+      });
 
       es.onerror = () => {
         if (es) es.close();
         es = null;
         if (disposed) return;
-        const delay = Math.min(MAX_BACKOFF_MS, 1000 * 2 ** attempt);
-        attempt += 1;
-        setConnectionStatus('OFFLINE');
+        // Fast 200ms auto-reconnect if the stream was live, so buffer recycles don't stall the UI
+        const isLive = connectionStatusRef.current === 'LIVE';
+        const delay = isLive ? 200 : Math.min(MAX_BACKOFF_MS, 1000 * 2 ** attempt);
+        attempt = isLive ? 0 : attempt + 1;
+        setConnectionStatus(isLive ? 'CONNECTING' : 'OFFLINE');
         setRetryInMs(delay);
         retryTimer = setTimeout(connect, delay);
       };
@@ -219,7 +282,11 @@ export default function usePitchStream({ url = IOT_STREAM_URL } = {}) {
 
   useEffect(() => {
     if (!isSimulating || !appActive) return undefined;
-    const sim = createPitchSimulator({ onPitch: handlePitchLive, onFeedback: handleFeedback });
+    const sim = createPitchSimulator({
+      onPitch: handlePitchLive,
+      onFeedback: handleFeedback,
+      getInstrument: () => instrumentRef.current,
+    });
     sim.start();
     return () => sim.stop();
   }, [isSimulating, appActive, handlePitchLive, handleFeedback]);
@@ -248,6 +315,7 @@ export default function usePitchStream({ url = IOT_STREAM_URL } = {}) {
     history,
     historyWindowMs: HISTORY_WINDOW_MS,
     feed,
+    prependCoachItem,
     clearFeed,
     streamUrl: url,
   };
